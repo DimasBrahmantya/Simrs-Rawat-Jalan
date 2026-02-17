@@ -8,9 +8,6 @@ import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 import {
   User,
-  CreditCard,
-  Stethoscope,
-  Calendar,
   ClipboardCheck,
   CheckCircle2,
 } from "lucide-react";
@@ -39,11 +36,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/app/components/ui/dialog";
-import { cn } from "@/lib/utils";
-
 import { Patient } from "../types/patient";
-import { Layout } from "./Layout";
- 
+import { Layout } from "../components/Layout";
+
 /* ================= VALIDATION ================= */
 
 const schema = z.object({
@@ -60,7 +55,6 @@ export function AdmisiForm() {
   const [polis, setPolis] = useState<any[]>([]);
   const [doctors, setDoctors] = useState<any[]>([]);
   const [schedules, setSchedules] = useState<any[]>([]);
-  const [loadingPatient, setLoadingPatient] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [registeredPatient, setRegisteredPatient] = useState<Patient | null>(
     null,
@@ -68,8 +62,10 @@ export function AdmisiForm() {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const today = format(new Date(), "yyyy-MM-dd");
 
+  const [searchQuery, setSearchQuery] = useState(""); // State untuk query search
+  const [searchLoading, setSearchLoading] = useState(false);
+
   const {
-    register,
     handleSubmit,
     setValue,
     watch,
@@ -97,17 +93,21 @@ export function AdmisiForm() {
 
   /* ================= CARI PASIEN ================= */
   const handleSearchPatient = async () => {
-    const ktp = watch("ktpNumber");
-    if (ktp.length !== 16) return;
+    if (!searchQuery.trim()) return;
 
-    setLoadingPatient(true);
+    setSearchLoading(true);
     setPatient(null);
 
-    const res = await fetch(`/api/patients/by-ktp?ktp=${ktp}`);
+    const res = await fetch(
+      `/api/patients/search?q=${encodeURIComponent(searchQuery)}`,
+    );
     const data = await res.json();
 
-    setPatient(data || null);
-    setLoadingPatient(false);
+    if (data) {
+      setPatient(data);
+      setValue("ktpNumber", data.ktpNumber); // Set ktpNumber setelah search
+    }
+    setSearchLoading(false);
   };
 
   /* ================= LOAD DOKTER ================= */
@@ -164,193 +164,197 @@ export function AdmisiForm() {
   /* ================= PRINT ================= */
   const printRef = useRef<HTMLDivElement>(null);
   const handlePrint = () => {
+    // Menggunakan window.print() untuk kesederhanaan; pertimbangkan react-to-print untuk bagian spesifik
     window.print();
   };
 
   return (
-    <Layout >
-      <div className="w-full px-6 md:px-10">
-        <Card className="w-full max-w-5xl rounded-2xl border bg-background shadow-md overflow-hidden border-t-0 p-0">
-          <CardHeader className="bg-gradient-to-r from-sky-600 to-cyan-500 text-white px-6 py-5 ">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-white/20 rounded-xl">
-                <ClipboardCheck className="w-6 h-6" />
-              </div>
-              <div>
-                <CardTitle className="text-lg font-semibold">
-                  Admisi Pasien Rawat Jalan
-                </CardTitle>
-                <CardDescription className="text-white/80">
-                  {format(new Date(), "EEEE, dd MMMM yyyy", { locale: idLocale })}
-                </CardDescription>
-              </div>
-            </div>
+    <Layout>
+      {/* Gunakan container untuk membatasi lebar konten di halaman ini */}
+      <div className="container py-6 px-4">
+        <Card className="w-full max-w-6xl mx-auto rounded-2xl border shadow-lg overflow-hidden p-0">
+          {/* HEADER */}
+          <CardHeader className="bg-gradient-to-r from-sky-600 to-cyan-500 text-white px-6 py-5">
+            <CardTitle className="text-2xl font-bold">Admisi Pasien Rawat Jalan</CardTitle>
+            <CardDescription className="text-white/80">
+              {format(new Date(), "EEEE, dd MMMM yyyy", {
+                locale: idLocale,
+              })}
+            </CardDescription>
           </CardHeader>
 
-          <CardContent className="space-y-6 pt-6 px-6 pb-6">
-            {/* KTP */}
-            <div className="space-y-2">
-              <Label className="flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-primary" /> NIK
-              </Label>
-              <div className="flex gap-2">
-                <Input
-                  {...register("ktpNumber")}
-                  inputMode="numeric"
-                  maxLength={16}
-                  placeholder="16 digit NIK"
-                  className="h-11 rounded-lg font-mono tracking-wider"
-                />
-                <Button
-                  type="button"
-                  onClick={handleSearchPatient}
-                  disabled={loadingPatient}
-                  className="bg-sky-600 hover:bg-sky-700 text-white"
+          <CardContent className="space-y-8 p-8">
+            {/* ===== FORM ADMISI ===== */}
+            <section className="space-y-4 border rounded-xl p-6 bg-white shadow-sm">
+              <h3 className="font-semibold text-lg flex gap-2 items-center text-sky-700">
+                <ClipboardCheck className="w-6 h-6" /> Form Admisi
+              </h3>
+
+              {/* KTP */}
+              <div className="space-y-2">
+                <Label>Cari Pasien (NIK, Nama, atau No RM)</Label>
+                <div className="flex gap-2">
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Masukkan NIK, Nama, atau No RM"
+                    className="h-11 rounded-lg border-gray-300 focus:border-sky-500"
+                  />
+                  <Button
+                    type="button"
+                    onClick={handleSearchPatient}
+                    disabled={searchLoading}
+                    className="bg-sky-600 hover:bg-sky-700 text-white"
+                  >
+                    Cari
+                  </Button>
+                </div>
+              </div>
+
+              {/* DATA PASIEN */}
+              {patient && (
+                <div className="rounded-xl border p-4 bg-muted/30">
+                  <p className="font-semibold flex items-center gap-2">
+                    <User className="w-4 h-4" /> {patient.name}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    NIK: {patient.ktpNumber} | No RM:{" "}
+                    {patient.medicalRecordNumber}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {patient.address}
+                  </p>
+                </div>
+              )}
+
+              {/* POLI */}
+              <div className="space-y-2">
+                <Label>Poli</Label>
+                <Select
+                  value={poliId}
+                  onValueChange={(v) => setValue("poliId", v)}
                 >
-                  Cari
-                </Button>
+                  <SelectTrigger className="h-11 rounded-lg border-gray-300 focus:border-sky-500">
+                    <SelectValue placeholder="Pilih Poli" />
+                  </SelectTrigger>
+                  <SelectContent className="z-50 bg-white border border-gray-300 shadow-lg">
+                    {polis.map((p) => (
+                      <SelectItem key={p._id} value={p._id}>
+                        {p.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
-            </div>
 
-            {/* DATA PASIEN */}
-            {patient && (
-              <div className="rounded-xl border p-4 bg-muted/30">
-                <p className="font-semibold flex items-center gap-2">
-                  <User className="w-4 h-4" /> {patient.name}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {patient.address}
-                </p>
+              {/* DOKTER */}
+              <div className="space-y-2">
+                <Label>Pilih Dokter</Label>
+                <Select
+                  value={doctorId}
+                  onValueChange={(v) => setValue("doctorId", v)}
+                  disabled={!poliId}
+                >
+                  <SelectTrigger className="h-11 rounded-lg border-gray-300 focus:border-sky-500">
+                    <SelectValue placeholder="Pilih Dokter" />
+                  </SelectTrigger>
+                  <SelectContent className="z-50 bg-white border border-gray-300 shadow-lg">
+                    {doctors.map((d) => (
+                      <SelectItem key={d._id} value={d._id}>
+                        {d.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
-            )}
 
-            {/* POLI */}
-            <div className="space-y-2">
-              <Label>Poli</Label>
-              <Select
-                value={poliId}
-                onValueChange={(v) => setValue("poliId", v)}
+              {/* JADWAL */}
+              <div className="space-y-2">
+                <Label>Jadwal Praktik</Label>
+                <Select
+                  onValueChange={(v) => setValue("scheduleId", v)}
+                  disabled={!doctorId}
+                >
+                  <SelectTrigger className="h-11 rounded-lg border-gray-300 focus:border-sky-500">
+                    <SelectValue placeholder="Pilih Jadwal" />
+                  </SelectTrigger>
+                  <SelectContent className="z-50 bg-white border border-gray-300 shadow-lg">
+                    {schedules.map((s) => (
+                      <SelectItem key={s._id} value={s._id}>
+                        {s.day} — {s.startTime} - {s.endTime}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {submitError && (
+                <p className="text-sm text-destructive">{submitError}</p>
+              )}
+
+              <Button
+                onClick={handleSubmit(onSubmit)}
+                disabled={isSubmitting || !patient}
+                className="w-full h-11 rounded-lg font-semibold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:opacity-90 transition"
               >
-                <SelectTrigger className="h-11 rounded-lg">
-                  <SelectValue placeholder="Pilih Poli" />
-                </SelectTrigger>
-                <SelectContent className="z-50 bg-white border border-gray-300 shadow-lg">
-                  {polis.map((p) => (
-                    <SelectItem key={p._id} value={p._id}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* DOKTER */}
-            <div className="space-y-2">
-              <Label>Pilih Dokter</Label>
-              <Select
-                value={doctorId}
-                onValueChange={(v) => setValue("doctorId", v)}
-                disabled={!poliId}
-              >
-                <SelectTrigger className="h-11 rounded-lg">
-                  <SelectValue placeholder="Pilih Dokter" />
-                </SelectTrigger>
-                <SelectContent className="z-50 bg-white border border-gray-300 shadow-lg">
-                  {doctors.map((d) => (
-                    <SelectItem key={d._id} value={d._id}>
-                      {d.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* JADWAL */}
-            <div className="space-y-2">
-              <Label>Jadwal Praktik</Label>
-              <Select
-                onValueChange={(v) => setValue("scheduleId", v)}
-                disabled={!doctorId}
-              >
-                <SelectTrigger className="h-11 rounded-lg">
-                  <SelectValue placeholder="Pilih Jadwal" />
-                </SelectTrigger>
-                <SelectContent className="z-50 bg-white border border-gray-300 shadow-lg">
-                  {schedules.map((s) => (
-                    <SelectItem key={s._id} value={s._id}>
-                      {s.day} — {s.startTime} - {s.endTime}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {submitError && (
-              <p className="text-sm text-destructive">{submitError}</p>
-            )}
-
-            <Button
-              onClick={handleSubmit(onSubmit)}
-              disabled={isSubmitting || !patient}
-              className="w-full h-11 rounded-lg font-semibold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:opacity-90 transition"
-            >
-              Daftarkan Kunjungan
-            </Button>
+                Daftarkan Kunjungan
+              </Button>
+            </section>
           </CardContent>
         </Card>
+
+        {/* ================= SUCCESS DIALOG ================= */}
+        <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+          <DialogContent className="rounded-xl bg-white">
+            <DialogHeader>
+              <DialogTitle className="text-center text-emerald-600 text-2xl flex items-center justify-center gap-2">
+                <CheckCircle2 /> Kunjungan Berhasil
+              </DialogTitle>
+              <DialogDescription className="text-center">
+                Simpan nomor antrian Anda
+              </DialogDescription>
+            </DialogHeader>
+
+            {registeredPatient && (
+              <div className="space-y-4" ref={printRef}>
+                <div className="text-center p-6 rounded-xl border bg-emerald-50">
+                  <p className="text-sm text-muted-foreground">Nomor Antrian</p>
+                  <p className="text-5xl font-bold text-emerald-600">
+                    {registeredPatient.queueDisplay}
+                  </p>
+                </div>
+
+                <div className="text-sm space-y-1">
+                  <p>
+                    <strong>Nama:</strong> {registeredPatient.name}
+                  </p>
+                  <p>
+                    <strong>Poli:</strong> {registeredPatient.poli}
+                  </p>
+                  <p>
+                    <strong>Dokter:</strong> {registeredPatient.doctorName}
+                  </p>
+                  <p>
+                    <strong>Tanggal:</strong> {registeredPatient.registrationDate}
+                  </p>
+                </div>
+                <Button
+                  onClick={handlePrint}
+                  className="w-full bg-gradient-to-r from-sky-600 to-cyan-500"
+                >
+                  Cetak Nomor Antrian
+                </Button>
+                <Button
+                  onClick={() => setShowSuccessDialog(false)}
+                  className="w-full bg-gradient-to-r from-sky-600 to-cyan-500"
+                >
+                  Tutup
+                </Button>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
-
-      {/* ================= SUCCESS DIALOG ================= */}
-      <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
-        <DialogContent className="rounded-xl bg-white">
-          <DialogHeader>
-            <DialogTitle className="text-center text-emerald-600 text-2xl flex items-center justify-center gap-2">
-              <CheckCircle2 /> Kunjungan Berhasil
-            </DialogTitle>
-            <DialogDescription className="text-center">
-              Simpan nomor antrian Anda
-            </DialogDescription>
-          </DialogHeader>
-
-          {registeredPatient && (
-            <div className="space-y-4" ref={printRef}>
-              <div className="text-center p-6 rounded-xl border bg-emerald-50">
-                <p className="text-sm text-muted-foreground">Nomor Antrian</p>
-                <p className="text-5xl font-bold text-emerald-600">
-                  {registeredPatient.queueDisplay}
-                </p>
-              </div>
-
-              <div className="text-sm space-y-1">
-                <p>
-                  <strong>Nama:</strong> {registeredPatient.name}
-                </p>
-                <p>
-                  <strong>Poli:</strong> {registeredPatient.poli}
-                </p>
-                <p>
-                  <strong>Dokter:</strong> {registeredPatient.doctorName}
-                </p>
-                <p>
-                  <strong>Tanggal:</strong> {registeredPatient.registrationDate}
-                </p>
-              </div>
-              <Button
-                onClick={handlePrint}
-                className="w-full bg-gradient-to-r from-sky-600 to-cyan-500"
-              >
-                Cetak Nomor Antrian
-              </Button>
-              <Button
-                onClick={() => setShowSuccessDialog(false)}
-                className="w-full bg-gradient-to-r from-sky-600 to-cyan-500"
-              >
-                Tutup
-              </Button>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </Layout>
   );
 }

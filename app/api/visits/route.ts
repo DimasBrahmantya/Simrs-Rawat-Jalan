@@ -22,7 +22,24 @@ export async function POST(req: Request) {
   if (!patient) {
     return NextResponse.json(
       { message: "Pasien tidak ditemukan" },
-      { status: 404 }
+      { status: 404 },
+    );
+  }
+
+  // ================= CEK STATUS CALLED =================
+  // Cek apakah ada visit dengan status "called" untuk pasien ini
+  const activeCall = await Visit.findOne({
+    patientId: patient._id,
+    status: "called",
+  });
+
+  if (activeCall) {
+    return NextResponse.json(
+      {
+        message:
+          "Pasien sedang dipanggil, harap selesaikan panggilan sebelumnya sebelum mendaftar ulang.",
+      },
+      { status: 409 },
     );
   }
 
@@ -31,7 +48,7 @@ export async function POST(req: Request) {
   if (!poli) {
     return NextResponse.json(
       { message: "Poli tidak ditemukan" },
-      { status: 404 }
+      { status: 404 },
     );
   }
 
@@ -61,15 +78,18 @@ export async function POST(req: Request) {
     .populate("poliId", "name")
     .populate("doctorId", "name");
 
-  return NextResponse.json({
-    _id: populatedVisit._id,
-    name: populatedVisit.patientId.name,
-    poli: populatedVisit.poliId.name,
-    doctorName: populatedVisit.doctorId.name,
-    registrationDate: populatedVisit.registrationDate,
-    queueDisplay: populatedVisit.queueDisplay,
-    status: populatedVisit.status,
-  }, { status: 201 });
+  return NextResponse.json(
+    {
+      _id: populatedVisit._id,
+      name: populatedVisit.patientId.name,
+      poli: populatedVisit.poliId.name,
+      doctorName: populatedVisit.doctorId.name,
+      registrationDate: populatedVisit.registrationDate,
+      queueDisplay: populatedVisit.queueDisplay,
+      status: populatedVisit.status,
+    },
+    { status: 201 },
+  );
 }
 
 export async function GET() {

@@ -58,7 +58,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b bg-card/95 backdrop-blur">
-        <div className="container flex h-16 items-center justify-between">
+        <div className="w-full flex h-16 items-center justify-between px-4 md:px-6">
           <Link href="/" className="flex items-center gap-3 pl-2 md:pl-10">
             <div className="p-2 gradient-primary rounded-lg">
               <Building2 className="w-5 h-5 text-primary-foreground text-white/100" />
@@ -137,30 +137,30 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 ))}
               {isAdmin && (
                 <Button
-                    variant="destructive"
-                    className="w-full mt-2 bg-red-600 hover:bg-red-700"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      handleLogout();
-                    }}
-                  >
-                    Logout
-                  </Button>
-                )}
-              </nav>
-            </div>
-          )}
-        </header>
-
-        {/* Main */}
-        <main className="container py-6 flex-1 px-2 sm:px-4">{children}</main>
-
-        {/* Footer */}
-        <footer className="border-t bg-muted/30">
-          <div className="container py-6 text-center text-sm text-muted-foreground">
-            © 2026 Sistem Informasi Rumah Sakit – Rawat Jalan
+                  variant="destructive"
+                  className="w-full mt-2 bg-red-600 hover:bg-red-700"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleLogout();
+                  }}
+                >
+                  Logout
+                </Button>
+              )}
+            </nav>
           </div>
-        </footer>
-      </div>
-    );
-  }
+        )}
+      </header>
+
+      {/* Main */}
+      <main className="container py-6 flex-1 px-2 sm:px-4">{children}</main>
+
+      {/* Footer */}
+      <footer className="border-t bg-muted/30">
+        <div className="container py-6 text-center text-sm text-muted-foreground">
+          © 2026 Sistem Informasi Rumah Sakit – Rawat Jalan
+        </div>
+      </footer>
+    </div>
+  );
+}

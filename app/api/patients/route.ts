@@ -1,3 +1,4 @@
+// api/patients/route.ts
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Patient from "@/app/models/Patient";
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
   const body = await req.json();
   const today = new Date().toISOString().split("T")[0];
 
-  // ambil data pasien TERAKHIR berdasarkan KTP
+  // Ambil data pasien TERAKHIR berdasarkan KTP
   const existingPatient = await Patient.findOne({
     ktpNumber: body.ktpNumber,
   }).sort({ createdAt: -1 });
@@ -27,6 +28,12 @@ export async function POST(req: Request) {
     );
   }
 
+  // Jika pasien sudah ada, gunakan data existing (tidak generate No RM baru)
+  if (existingPatient) {
+    // Update data jika perlu, tapi untuk sekarang, return existing
+    return NextResponse.json(existingPatient, { status: 200 });
+  }
+
   // ================= QUEUE =================
   const countToday = await Patient.countDocuments({
     registrationDate: today,
@@ -35,14 +42,24 @@ export async function POST(req: Request) {
 
   const queueNumber = countToday + 1;
 
-  const poliPrefix: Record<string, string> = {
+  const poliPrefixMap: Record<string, string> = {
     "Poli Umum": "U",
     "Poli Gigi": "G",
     "Poli Anak": "A",
   };
 
-  const prefix = poliPrefix[body.poli] ?? "X";
+  const prefix = poliPrefixMap[body.poli] ?? "X";
   const queueDisplay = `${prefix}-${queueNumber.toString().padStart(3, "0")}`;
+
+  // ================= GENERATE NO RM =================
+  const now = new Date();
+  const yearLastDigit = now.getFullYear().toString().slice(-1); // Y
+  const month = (now.getMonth() + 1).toString().padStart(2, "0"); // mm
+  const day = now.getDate().toString().padStart(2, "0"); // dd
+  const poliCode = prefix; // x
+  const sequenceNumber = queueNumber; // N (nomor urut per hari per poli)
+
+  const medicalRecordNumber = `${yearLastDigit}${month}${day}${poliCode}${sequenceNumber}`;
 
   const patient = await Patient.create({
     ...body,
@@ -50,6 +67,7 @@ export async function POST(req: Request) {
     queueNumber,
     queueDisplay,
     status: "waiting",
+    medicalRecordNumber, // Tambahkan No RM
   });
 
   return NextResponse.json(patient, { status: 201 });
