@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/mongodb";
 import Visit from "@/app/models/Visit";
 import Patient from "@/app/models/Patient";
 import Poli from "@/app/models/Poli";
+import { formatPhone } from "@/lib/utils/phone";
 
 const poliPrefix: Record<string, string> = {
   "Poli Umum": "U",
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
   const body = await req.json();
   const today = new Date().toISOString().split("T")[0];
 
-  // Cari patient berdasarkan ktpNumber
+  // ================= PATIENT =================
   const patient = await Patient.findOne({ ktpNumber: body.ktpNumber });
   if (!patient) {
     return NextResponse.json(
@@ -26,8 +27,7 @@ export async function POST(req: Request) {
     );
   }
 
-  // ================= CEK STATUS CALLED =================
-  // Cek apakah ada visit dengan status "called" untuk pasien ini
+  // ================= CEK STATUS =================
   const activeCall = await Visit.findOne({
     patientId: patient._id,
     status: "called",
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
     );
   }
 
-  // Cari poli berdasarkan poliId
+  // ================= POLI =================
   const poli = await Poli.findById(body.poliId);
   if (!poli) {
     return NextResponse.json(
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     );
   }
 
-  // Hitung queueNumber untuk hari ini di poli tersebut
+  // ================= QUEUE =================
   const countToday = await Visit.countDocuments({
     registrationDate: today,
     poliId: body.poliId,
@@ -72,12 +72,47 @@ export async function POST(req: Request) {
     status: "waiting",
   });
 
-  // Populate untuk return data yang mirip dengan Patient
+  // ================= POPULATE =================
   const populatedVisit = await Visit.findById(visit._id)
     .populate("patientId", "name")
     .populate("poliId", "name")
     .populate("doctorId", "name");
 
+  // ================= 🔥 KIRIM WA DI SINI =================
+  try {
+    const phone = formatPhone(patient.phoneNumber);
+
+    if (phone) {
+      const message = `Halo ${patient.name},
+
+Pendaftaran berhasil ✅
+
+Poli: ${poli.name}
+Dokter: ${populatedVisit.doctorId.name}
+Nomor Antrian: ${queueDisplay}
+
+Silakan datang sesuai jadwal.`;
+
+      await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/send-wa`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          phoneNumber: phone,
+          message,
+        }),
+      });
+
+      console.log("WA berhasil dikirim ke:", phone);
+    } else {
+      console.log("Nomor HP kosong, WA tidak dikirim");
+    }
+  } catch (err) {
+    console.error("WA ERROR:", err);
+  }
+
+  // ================= RESPONSE =================
   return NextResponse.json(
     {
       _id: populatedVisit._id,

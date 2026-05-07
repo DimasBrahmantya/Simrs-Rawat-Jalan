@@ -52,8 +52,14 @@ import { Patient } from "../types/patient";
 
 /* ================= VALIDATION ================= */
 const registrationSchema = z.object({
-  name: z.string().regex(/^[A-Za-z\s]+$/, "Nama hanya boleh huruf").min(3),
-  ktpNumber: z.string().length(16).regex(/^\d{16}$/),
+  name: z
+    .string()
+    .regex(/^[A-Za-z\s]+$/, "Nama hanya boleh huruf")
+    .min(3),
+  ktpNumber: z
+    .string()
+    .length(16)
+    .regex(/^\d{16}$/),
   birthDate: z.string().min(1, "Tanggal lahir wajib diisi"),
   address: z.string().min(10).max(500),
   poliId: z.string().min(1, "Poli wajib dipilih"),
@@ -140,39 +146,40 @@ export function RegistrationForm() {
       .then((data) => {
         if (!data) return;
 
-        setValue("name", data.name);
-        setValue("address", data.address);
-        setValue("phoneNumber", data.phoneNumber);
+        reset({
+          name: data.name || "",
+          address: data.address || "",
+          phoneNumber: data.phoneNumber || "",
+          birthDate: data.birthDate || "",
+          ktpNumber: ktp,
+        });
 
         if (data.birthDate) {
           const [day, month, year] = data.birthDate.split("-");
-          const parsedDate = new Date(+year, +month - 1, +day);
-
-          setSelectedDate(parsedDate);
-          setValue("birthDate", data.birthDate);
+          setSelectedDate(new Date(+year, +month - 1, +day));
         }
       });
-  }, [ktp, setValue]);
+  }, [ktp, reset]);
 
   /* ================= HANDLERS ================= */
   const handleKtpChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.replace(/\D/g, "").slice(0, 16);
     setValue("ktpNumber", value, { shouldValidate: true });
   };
-
+  
   const onSubmit = async (data: FormValues) => {
     setSubmitError(null);
 
     // Cek jika tidak ada jadwal untuk dokter yang dipilih
     if (schedules.length === 0) {
-      setSubmitError("Tidak ada jadwal untuk dokter ini pada hari ini. Silakan pilih dokter lain.");
+      setSubmitError(
+        "Tidak ada jadwal untuk dokter ini pada hari ini. Silakan pilih dokter lain.",
+      );
       return;
     }
 
     const selectedPoli = polis.find((p) => p._id === data.poliId);
-    const selectedDoctor = doctorsByPoli.find(
-      (d) => d._id === data.doctorId,
-    );
+    const selectedDoctor = doctorsByPoli.find((d) => d._id === data.doctorId);
 
     // Buat patient baru
     const patientRes = await fetch("/api/patients", {
@@ -220,6 +227,7 @@ export function RegistrationForm() {
       registrationDate: visitResult.registrationDate,
       queueDisplay: visitResult.queueDisplay,
     });
+  
     setShowSuccessDialog(true);
     reset();
     setSelectedDate(undefined);
@@ -234,29 +242,31 @@ export function RegistrationForm() {
   return (
     <>
       <Card className="w-full max-w-2xl mx-auto rounded-2xl border bg-background shadow-md overflow-hidden p-0">
-        {/* ================= HEADER ================= */
-        <CardHeader className="bg-gradient-to-r from-sky-600 to-cyan-500 text-white px-6 py-5 ">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-white/20 rounded-xl">
-              <Stethoscope className="w-6 h-6" />
+        {
+          /* ================= HEADER ================= */
+          <CardHeader className="bg-gradient-to-r from-sky-600 to-cyan-500 text-white px-6 py-5 ">
+            <div className="flex items-center gap-4">
+              <div className="p-3 bg-white/20 rounded-xl">
+                <Stethoscope className="w-6 h-6" />
+              </div>
+              <div>
+                <CardTitle className="text-lg font-semibold">
+                  Form Pendaftaran Pasien
+                </CardTitle>
+                {today && (
+                  <CardDescription className="text-white/80">
+                    Rawat Jalan —{" "}
+                    {format(new Date(), "EEEE, dd MMMM yyyy", {
+                      locale: idLocale,
+                    })}
+                  </CardDescription>
+                )}
+              </div>
             </div>
-            <div>
-              <CardTitle className="text-lg font-semibold">
-                Form Pendaftaran Pasien
-              </CardTitle>
-              {today && (
-                <CardDescription className="text-white/80">
-                  Rawat Jalan —{" "}
-                  {format(new Date(), "EEEE, dd MMMM yyyy", {
-                    locale: idLocale,
-                  })}
-                </CardDescription>
-              )}
-            </div>
-          </div>
-        </CardHeader>
+          </CardHeader>
 
-        /* ================= CONTENT ================= */}
+          /* ================= CONTENT ================= */
+        }
         <CardContent className="px-6 pb-6 pt-4 bg-muted/0">
           <div className="bg-background rounded-xl px-6 pb-6 pt-4 space-y-6">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">

@@ -169,10 +169,10 @@ export function AdmisiForm() {
   };
 
   return (
-    <Layout>
+    <>
       {/* Gunakan container untuk membatasi lebar konten di halaman ini */}
-      <div className="container py-6 px-4">
-        <Card className="w-full max-w-6xl mx-auto rounded-2xl border shadow-lg overflow-hidden p-0">
+      <div className="w-full py-6 px-6">
+        <Card className="w-full max-w-3xl mx-auto rounded-2xl border shadow-lg overflow-hidden p-0">
           {/* HEADER */}
           <CardHeader className="bg-gradient-to-r from-sky-600 to-cyan-500 text-white px-6 py-5">
             <CardTitle className="text-2xl font-bold">Admisi Pasien Rawat Jalan</CardTitle>
@@ -355,6 +355,6 @@ export function AdmisiForm() {
           </DialogContent>
         </Dialog>
       </div>
-    </Layout>
+    </>
   );
 }

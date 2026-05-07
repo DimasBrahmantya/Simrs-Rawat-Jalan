@@ -1,9 +1,10 @@
 import { AdmisiForm } from "@/app/components/AdmisiForm";
+import { Layout } from "@/app/components/Layout";
 
 export default function AdmisiPage() {
   return (
-    <div className="max-w-3xl mx-auto">
+    <Layout>
       <AdmisiForm />
-    </div>
+    </Layout>
   );
 }

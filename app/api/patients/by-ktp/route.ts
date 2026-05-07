@@ -25,5 +25,6 @@ export async function GET(req: Request) {
     name: patient.name,
     birthDate: patient.birthDate,
     address: patient.address,
+    phoneNumber: patient.phoneNumber,
   });
 }
