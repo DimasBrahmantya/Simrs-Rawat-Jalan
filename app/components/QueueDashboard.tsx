@@ -157,20 +157,21 @@ export function QueueDashboard() {
 
   return (
     /* ================= WRAPPER (SPACING KONSISTEN) ================= */
-    <div className="px-2 sm:px-4 space-y-6">
+    <div className="px-2 sm:px-4 space-y-8 animate-fade-in">
       {/* ================= HEADER ================= */
-      <Card className="overflow-hidden border shadow-md p-0">
-        <CardHeader className="bg-gradient-to-r from-sky-600 to-cyan-500 text-white px-6 py-6">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-white/20 rounded-xl">
-                <Monitor className="w-7 h-7" />
+      <Card className="overflow-hidden border-0 shadow-xl glass-panel p-0 rounded-3xl relative">
+        <div className="absolute top-0 left-0 w-full h-1.5 bg-primary" />
+        <CardHeader className="bg-transparent text-foreground px-8 py-8 border-b border-border/40">
+          <div className="flex items-center justify-between flex-wrap gap-6">
+            <div className="flex items-center gap-5">
+              <div className="p-4 bg-primary/10 rounded-2xl ring-1 ring-primary/20 shadow-inner">
+                <Monitor className="w-8 h-8 text-primary" />
               </div>
               <div>
-                <CardTitle className="text-2xl font-semibold">
+                <CardTitle className="text-3xl font-bold font-heading tracking-tight">
                   Dashboard Antrian
                 </CardTitle>
-                <CardDescription className="text-white/80">
+                <CardDescription className="text-muted-foreground mt-1 font-medium">
                   {format(new Date(), "EEEE, dd MMMM yyyy", {
                     locale: idLocale,
                   })}
@@ -179,11 +180,11 @@ export function QueueDashboard() {
             </div>
 
             <Select value={filterPoli} onValueChange={setFilterPoli}>
-              <SelectTrigger className="w-[200px] bg-white/20 border-white/30 text-white">
-                <Stethoscope className="w-4 h-4 mr-2" />
+              <SelectTrigger className="w-[220px] bg-background/50 border-white/40 h-12 rounded-xl text-foreground font-medium shadow-sm">
+                <Stethoscope className="w-4 h-4 mr-2 text-primary" />
                 <SelectValue placeholder="Semua Poli" />
               </SelectTrigger>
-              <SelectContent className="bg-white">
+              <SelectContent className="bg-card/90 backdrop-blur-xl border border-white/20 shadow-2xl rounded-xl">
                 <SelectItem value="all">Semua Poli</SelectItem>
                 {polis.map((poli) => (
                   <SelectItem key={poli} value={poli}>
@@ -197,52 +198,59 @@ export function QueueDashboard() {
       </Card>
 
       /* ================= STATS ================= */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard icon={Users} label="Total Hari Ini" value={stats.total} />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <StatCard icon={Users} label="Total Hari Ini" value={stats.total} color="text-primary" bgClass="bg-primary/10" />
         <StatCard
           icon={Clock}
           label="Menunggu"
           value={stats.waiting}
-          color="text-waiting"
+          color="text-amber-500"
+          bgClass="bg-amber-500/10"
         />
         <StatCard
           icon={Phone}
           label="Dipanggil"
           value={stats.called}
-          color="text-called"
+          color="text-sky-500"
+          bgClass="bg-sky-500/10"
         />
         <StatCard
           icon={CheckCircle2}
           label="Selesai"
           value={stats.completed}
-          color="text-completed"
+          color="text-emerald-500"
+          bgClass="bg-emerald-500/10"
         />
       </div>
 
       {/* ================= CALLED ================= */}
       {calledVisit && (
-        <Card className="border-2 border-called shadow-lg">
-          <CardContent className="p-8">
-            <div className="flex items-center gap-2 text-called mb-4">
-              <Phone className="w-6 h-6 animate-bounce-soft" />
-              <span className="text-lg font-semibold uppercase">
+        <Card className="border-0 shadow-2xl rounded-3xl overflow-hidden relative group animate-slide-up">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 animate-pulse-soft blur-xl opacity-50" />
+          <CardContent className="p-10 relative z-10 glass-panel h-full border border-white/40">
+            <div className="flex items-center gap-3 text-primary mb-6">
+              <div className="p-2 bg-primary/20 rounded-full animate-bounce-soft">
+                <Phone className="w-6 h-6" />
+              </div>
+              <span className="text-xl font-bold uppercase tracking-widest">
                 Sedang Dipanggil
               </span>
             </div>
 
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-              <div className="text-center md:text-left">
-                <p className="text-7xl font-bold text-primary">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+              <div className="text-center md:text-left space-y-2">
+                <p className="text-8xl font-black text-primary tracking-tighter drop-shadow-sm">
                   {calledVisit.queueDisplay}
                 </p>
-                <p className="text-2xl">{calledVisit.patientId?.name}</p>
+                <p className="text-3xl font-semibold text-foreground tracking-tight">{calledVisit.patientId?.name}</p>
               </div>
 
-              <div className="text-center md:text-right">
-                <Badge variant="outline" className="text-lg px-4 py-2">
+              <div className="text-center md:text-right space-y-3">
+                <Badge variant="outline" className="text-xl px-5 py-2.5 rounded-xl border-primary/30 bg-primary/5 text-primary font-semibold">
                   {calledVisit.poliId?.name}
                 </Badge>
-                <p className="text-muted-foreground">
+                <p className="text-lg text-muted-foreground font-medium flex items-center justify-center md:justify-end gap-2">
+                  <Stethoscope className="w-5 h-5" />
                   {calledVisit.doctorId?.name}
                 </p>
               </div>
@@ -261,20 +269,22 @@ function StatCard({
   label,
   value,
   color,
+  bgClass,
 }: {
   icon: any;
   label: string;
   value: number;
   color?: string;
+  bgClass?: string;
 }) {
   return (
-    <Card className="border shadow-sm">
-      <CardContent className="p-6 text-center">
-        <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-secondary flex items-center justify-center">
-          <Icon className={cn("w-6 h-6", color)} />
+    <Card className="border border-white/40 shadow-xl glass-panel rounded-3xl hover-lift overflow-hidden">
+      <CardContent className="p-6 text-center relative z-10">
+        <div className={cn("w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center shadow-inner", bgClass || "bg-secondary")}>
+          <Icon className={cn("w-7 h-7", color)} />
         </div>
-        <p className={cn("text-3xl font-bold", color)}>{value}</p>
-        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className={cn("text-4xl font-black tracking-tight mb-1", color)}>{value}</p>
+        <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">{label}</p>
       </CardContent>
     </Card>
   );

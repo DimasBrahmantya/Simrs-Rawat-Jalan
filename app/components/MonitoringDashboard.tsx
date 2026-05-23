@@ -233,40 +233,42 @@ export function MonitoringDashboard() {
   if (!mounted) return null;
 
   return (
-    <Card className="w-full rounded-2xl border bg-background shadow-md p-0">
-      <CardHeader className="bg-gradient-to-r from-sky-600 to-cyan-500 text-white px-6 py-5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-white/20 rounded-xl">
-              <FileText className="w-6 h-6" />
+    <div className="animate-fade-in space-y-6">
+      <Card className="w-full rounded-3xl border border-white/40 glass-panel shadow-2xl p-0 relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-1.5 bg-primary" />
+        <CardHeader className="bg-transparent text-foreground px-8 py-8 border-b border-border/40">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="flex items-center gap-5">
+              <div className="p-4 bg-primary/10 rounded-2xl ring-1 ring-primary/20 shadow-inner">
+                <FileText className="w-8 h-8 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="text-3xl font-bold font-heading tracking-tight">
+                  Monitoring Kunjungan
+                </CardTitle>
+                <CardDescription className="text-muted-foreground mt-1 font-medium">
+                  Rekap & pengelolaan kunjungan pasien rawat jalan
+                </CardDescription>
+              </div>
             </div>
-            <div>
-              <CardTitle className="text-lg font-semibold">
-                Monitoring Kunjungan
-              </CardTitle>
-              <CardDescription className="text-white/80">
-                Rekap & pengelolaan kunjungan pasien rawat jalan
-              </CardDescription>
-            </div>
+
+            <Button onClick={generatePDF} className="gap-2 h-11 px-6 rounded-xl bg-primary text-primary-foreground hover-lift shadow-md shadow-primary/20">
+              <Download className="w-5 h-5" />
+              Export PDF
+            </Button>
           </div>
+        </CardHeader>
 
-          <Button onClick={generatePDF} variant="secondary" className="gap-2">
-            <Download className="w-4 h-4" />
-            Export PDF
-          </Button>
-        </div>
-      </CardHeader>
-
-      <CardContent className="px-6 pb-6 pt-4">
-        <div className="bg-background rounded-xl px-6 pb-6 pt-4 space-y-6">
+        <CardContent className="px-8 pb-8 pt-6">
+          <div className="space-y-6">
           {/* FILTER */}
           <div className="flex flex-wrap items-center gap-4">
             <Filter className="w-4 h-4 text-muted-foreground" />
 
             <Popover open={dateOpen} onOpenChange={setDateOpen}>
               <PopoverTrigger asChild>
-                <Button variant="outline" className="gap-2 h-11 rounded-lg">
-                  <CalendarIcon className="w-4 h-4" />
+                <Button variant="outline" className="gap-2 h-12 rounded-xl bg-background/50 border-white/40 shadow-sm font-medium hover:bg-background">
+                  <CalendarIcon className="w-4 h-4 text-primary" />
                   {format(filterMonth, "MMMM yyyy", { locale: idLocale })}
                 </Button>
               </PopoverTrigger>
@@ -289,10 +291,10 @@ export function MonitoringDashboard() {
                 setFilterDoctor("all");
               }}
             >
-              <SelectTrigger className="h-11 w-[180px] rounded-lg">
+              <SelectTrigger className="h-12 w-[200px] rounded-xl bg-background/50 border-white/40 shadow-sm font-medium hover:bg-background">
                 <SelectValue placeholder="Semua Poli" />
               </SelectTrigger>
-              <SelectContent className="bg-white">
+              <SelectContent className="bg-card/95 backdrop-blur-xl border border-white/20 rounded-xl shadow-2xl">
                 <SelectItem value="all">Semua Poli</SelectItem>
                 {polis.map((p) => (
                   <SelectItem key={p} value={p}>
@@ -303,10 +305,10 @@ export function MonitoringDashboard() {
             </Select>
 
             <Select value={filterDoctor} onValueChange={setFilterDoctor}>
-              <SelectTrigger className="h-11 w-[220px] rounded-lg">
+              <SelectTrigger className="h-12 w-[240px] rounded-xl bg-background/50 border-white/40 shadow-sm font-medium hover:bg-background">
                 <SelectValue placeholder="Semua Dokter" />
               </SelectTrigger>
-              <SelectContent className="bg-white">
+              <SelectContent className="bg-card/95 backdrop-blur-xl border border-white/20 rounded-xl shadow-2xl">
                 <SelectItem value="all">Semua Dokter</SelectItem>
                 {filteredDoctors.map((d) => (
                   <SelectItem key={d._id} value={d._id}>
@@ -318,9 +320,9 @@ export function MonitoringDashboard() {
           </div>
 
           {/* TABLE */}
-          <div className="border rounded-xl overflow-hidden">
+          <div className="rounded-2xl border border-border/50 overflow-hidden bg-background/40 backdrop-blur-sm shadow-inner">
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-secondary/50">
                 <TableRow>
                   <TableHead>Antrian</TableHead>
                   <TableHead>Nama</TableHead>
@@ -341,17 +343,17 @@ export function MonitoringDashboard() {
                   </TableRow>
                 ) : (
                   filteredVisits.map((v) => (
-                    <TableRow key={v._id}>
-                      <TableCell className="font-bold relative pointer-events-auto">
+                    <TableRow key={v._id} className="hover:bg-muted/50 transition-colors">
+                      <TableCell className="font-bold relative pointer-events-auto text-primary">
                         {v.queueDisplay}
                       </TableCell>
-                      <TableCell>{v.patientId?.name || "N/A"}</TableCell>
+                      <TableCell className="font-medium text-foreground">{v.patientId?.name || "N/A"}</TableCell>
                       <TableCell>
-                        <Badge variant="secondary">
+                        <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary">
                           {v.poliId?.name || "N/A"}
                         </Badge>
                       </TableCell>
-                      <TableCell>{v.doctorId?.name || "N/A"}</TableCell>
+                      <TableCell className="text-muted-foreground font-medium">{v.doctorId?.name || "N/A"}</TableCell>
                       <TableCell>
                         {format(new Date(v.registrationDate), "dd/MM/yyyy")}
                       </TableCell>
@@ -367,24 +369,26 @@ export function MonitoringDashboard() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right relative z-20 pointer-events-auto">
-                        {v.status === "waiting" && (
-                          <Button
-                            size="sm"
-                            onClick={() => handleCall(v._id)}
-                            className="cursor-pointer pointer-events-auto"
-                          >
-                            Panggil
-                          </Button>
-                        )}
-                        {v.status === "called" && (
-                          <Button
-                            size="sm"
-                            onClick={() => handleComplete(v._id)}
-                            className="cursor-pointer pointer-events-auto"
-                          >
-                            Selesai
-                          </Button>
-                        )}
+                        <div className="flex justify-end gap-2">
+                          {v.status === "waiting" && (
+                            <Button
+                              size="sm"
+                              onClick={() => handleCall(v._id)}
+                              className="cursor-pointer pointer-events-auto h-9 px-4 rounded-lg font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm hover-lift"
+                            >
+                              Panggil
+                            </Button>
+                          )}
+                          {v.status === "called" && (
+                            <Button
+                              size="sm"
+                              onClick={() => handleComplete(v._id)}
+                              className="cursor-pointer pointer-events-auto h-9 px-4 rounded-lg font-semibold bg-success hover:bg-success/90 text-primary-foreground shadow-sm hover-lift"
+                            >
+                              Selesai
+                            </Button>
+                          )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
@@ -395,5 +399,6 @@ export function MonitoringDashboard() {
         </div>
       </CardContent>
     </Card>
+    </div>
   );
 }

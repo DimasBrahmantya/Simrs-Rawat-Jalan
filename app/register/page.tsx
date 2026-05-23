@@ -36,16 +36,22 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted px-4">
-      <Card className="w-full max-w-sm rounded-2xl overflow-hidden shadow-md p-0">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 animate-fade-in relative overflow-hidden">
+      <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-primary/10 blur-[120px] pointer-events-none" />
+      
+      <Card className="w-full max-w-sm rounded-[2rem] border border-white/40 glass-panel shadow-2xl overflow-hidden p-0 relative">
+        <div className="absolute top-0 left-0 w-full h-1.5 bg-primary" />
         {/* HEADER */}
-        <CardHeader className="bg-gradient-to-r from-sky-600 to-cyan-500 text-white px-5 py-2">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <div className="p-3 bg-white/20 rounded-xl">
-            <UserPlus className="w-5 h-5" />
+        <CardHeader className="bg-transparent text-foreground px-6 py-6 pb-2 border-b border-border/40">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-primary/10 rounded-xl ring-1 ring-primary/20 shadow-inner">
+              <UserPlus className="w-6 h-6 text-primary" />
             </div>
-            Register Admisi
-          </CardTitle>
+            <div>
+              <CardTitle className="text-xl font-bold font-heading tracking-tight">Register Admisi</CardTitle>
+              <p className="text-xs text-muted-foreground font-medium">Buat akun petugas baru</p>
+            </div>
+          </div>
         </CardHeader>
 
         {/* CONTENT */}
@@ -92,8 +98,7 @@ export default function RegisterPage() {
           <Button
             onClick={handleRegister}
             className="w-full h-11 rounded-lg font-semibold text-white
-              bg-gradient-to-r from-sky-600 to-cyan-500
-              hover:opacity-90 transition"
+              bg-primary hover:bg-primary/90 transition"
           >
             Register
           </Button>

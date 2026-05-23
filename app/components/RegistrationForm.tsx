@@ -241,20 +241,21 @@ export function RegistrationForm() {
 
   return (
     <>
-      <Card className="w-full max-w-2xl mx-auto rounded-2xl border bg-background shadow-md overflow-hidden p-0">
+      <Card className="w-full max-w-2xl mx-auto rounded-3xl border border-white/40 glass-panel shadow-2xl overflow-hidden p-0 relative animate-fade-in">
+        <div className="absolute top-0 left-0 w-full h-1.5 bg-primary" />
         {
           /* ================= HEADER ================= */
-          <CardHeader className="bg-gradient-to-r from-sky-600 to-cyan-500 text-white px-6 py-5 ">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-white/20 rounded-xl">
-                <Stethoscope className="w-6 h-6" />
+          <CardHeader className="bg-transparent text-foreground px-8 py-8 pb-4 border-b border-border/40">
+            <div className="flex items-center gap-5">
+              <div className="p-4 bg-primary/10 rounded-2xl ring-1 ring-primary/20 shadow-inner">
+                <Stethoscope className="w-8 h-8 text-primary" />
               </div>
               <div>
-                <CardTitle className="text-lg font-semibold">
+                <CardTitle className="text-2xl font-bold font-heading tracking-tight">
                   Form Pendaftaran Pasien
                 </CardTitle>
                 {today && (
-                  <CardDescription className="text-white/80">
+                  <CardDescription className="text-muted-foreground mt-1 font-medium">
                     Rawat Jalan —{" "}
                     {format(new Date(), "EEEE, dd MMMM yyyy", {
                       locale: idLocale,
@@ -267,8 +268,8 @@ export function RegistrationForm() {
 
           /* ================= CONTENT ================= */
         }
-        <CardContent className="px-6 pb-6 pt-4 bg-muted/0">
-          <div className="bg-background rounded-xl px-6 pb-6 pt-4 space-y-6">
+        <CardContent className="px-8 pb-8 pt-6">
+          <div className="space-y-6">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               {/* Nama */}
               <div className="space-y-2">
@@ -278,7 +279,7 @@ export function RegistrationForm() {
                 <Input
                   {...register("name")}
                   placeholder="Masukkan nama sesuai KTP"
-                  className="h-11 rounded-lg"
+                  className="h-11 rounded-lg bg-secondary/30 border-white/40 focus:bg-background transition-all"
                 />
                 {errors.name && (
                   <p className="text-sm text-destructive">
@@ -296,7 +297,7 @@ export function RegistrationForm() {
                   {...register("ktpNumber")}
                   inputMode="numeric"
                   placeholder="16 digit angka"
-                  className="h-11 font-mono tracking-wider rounded-lg"
+                  className="h-11 font-mono tracking-wider rounded-lg bg-secondary/30 border-white/40 focus:bg-background transition-all"
                   onChange={handleKtpChange}
                 />
                 {submitError && (
@@ -374,7 +375,7 @@ export function RegistrationForm() {
                 <Input
                   {...register("phoneNumber")}
                   placeholder="08xxxxxxxxxx"
-                  className="h-11 rounded-lg"
+                  className="h-11 rounded-lg bg-secondary/30 border-white/40 focus:bg-background transition-all"
                 />
                 {errors.phoneNumber && (
                   <p className="text-sm text-destructive">
@@ -391,14 +392,14 @@ export function RegistrationForm() {
                 <Textarea
                   {...register("address")}
                   placeholder="Alamat lengkap sesuai KTP"
-                  className="min-h-24 rounded-lg"
+                  className="min-h-24 rounded-lg bg-secondary/30 border-white/40 focus:bg-background transition-all"
                 />
               </div>
 
               <div className="space-y-2">
                 <Label>Pilih Poli</Label>
                 <Select onValueChange={(v) => setValue("poliId", v)}>
-                  <SelectTrigger className="h-11 rounded-lg">
+                  <SelectTrigger className="h-11 rounded-lg bg-secondary/30 border-white/40 focus:bg-background transition-all">
                     <SelectValue placeholder="Pilih poli" />
                   </SelectTrigger>
                   <SelectContent className="z-50 bg-white border border-gray-300 shadow-lg">
@@ -415,7 +416,7 @@ export function RegistrationForm() {
                 <div className="space-y-2">
                   <Label>Pilih Dokter</Label>
                   <Select onValueChange={(v) => setValue("doctorId", v)}>
-                    <SelectTrigger className="h-11 rounded-lg">
+                    <SelectTrigger className="h-11 rounded-lg bg-secondary/30 border-white/40 focus:bg-background transition-all">
                       <SelectValue placeholder="Pilih dokter" />
                     </SelectTrigger>
                     <SelectContent className="z-50 bg-white border border-gray-300 shadow-lg">
@@ -434,7 +435,7 @@ export function RegistrationForm() {
                   <Label>Jadwal Dokter</Label>
                   {schedules.length > 0 ? (
                     <Select onValueChange={(v) => setValue("scheduleId", v)}>
-                      <SelectTrigger className="h-11 rounded-lg">
+                      <SelectTrigger className="h-11 rounded-lg bg-secondary/30 border-white/40 focus:bg-background transition-all">
                         <SelectValue placeholder="Pilih jadwal" />
                       </SelectTrigger>
                       <SelectContent className="z-50 bg-white border border-gray-300 shadow-lg">
@@ -454,14 +455,16 @@ export function RegistrationForm() {
               )}
 
               {/* Submit */}
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full h-11 rounded-lg font-semibold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:opacity-90 transition"
-              >
-                <CheckCircle2 className="w-5 h-5 mr-2" />
-                Daftar & Ambil Nomor Antrian
-              </Button>
+              <div className="pt-4 border-t border-border/40">
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full h-14 rounded-xl font-bold text-white text-base bg-primary hover:bg-primary/90 hover-lift border-0 shadow-lg shadow-primary/30"
+                >
+                  <CheckCircle2 className="w-5 h-5 mr-2" />
+                  Daftar & Ambil Nomor Antrian
+                </Button>
+              </div>
             </form>
           </div>
         </CardContent>
@@ -469,51 +472,65 @@ export function RegistrationForm() {
 
       {/* ================= SUCCESS DIALOG ================= */}
       <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
-        <DialogContent className="rounded-xl bg-white">
-          <DialogHeader>
-            <DialogTitle className="text-center text-emerald-600 text-2xl flex items-center justify-center gap-2">
-              <CheckCircle2 /> Pendaftaran Berhasil
-            </DialogTitle>
-            <DialogDescription className="text-center">
-              Simpan nomor antrian Anda
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent className="rounded-[2rem] bg-card border border-border/50 shadow-2xl p-0 overflow-hidden sm:max-w-md animate-fade-in">
+          <div className="bg-gradient-to-br from-success/15 via-success/5 to-transparent p-6 pb-4">
+            <DialogHeader>
+              <DialogTitle className="text-center text-success flex flex-col items-center gap-3 text-2xl font-bold font-heading tracking-tight">
+                <div className="w-16 h-16 rounded-full bg-success/20 flex items-center justify-center ring-4 ring-success/10 mb-2">
+                  <CheckCircle2 className="w-8 h-8" />
+                </div>
+                Pendaftaran Berhasil
+              </DialogTitle>
+              <DialogDescription className="text-center font-medium text-muted-foreground">
+                Simpan nomor antrian Anda dengan baik
+              </DialogDescription>
+            </DialogHeader>
+          </div>
 
           {registeredPatient && (
-            <div className="space-y-4" ref={printRef}>
-              <div className="text-center p-6 rounded-xl border bg-emerald-50">
-                <p className="text-sm text-muted-foreground">Nomor Antrian</p>
-                <p className="text-5xl font-bold text-emerald-600">
+            <div className="px-6 pb-6 space-y-6" ref={printRef}>
+              <div className="text-center p-6 rounded-2xl border border-success/20 bg-success/5 relative overflow-hidden">
+                <div className="absolute -right-4 -top-4 w-24 h-24 bg-success/10 rounded-full blur-2xl" />
+                <div className="absolute -left-4 -bottom-4 w-24 h-24 bg-success/10 rounded-full blur-2xl" />
+                <p className="text-sm font-bold text-success uppercase tracking-widest mb-2 relative z-10">Nomor Antrian</p>
+                <p className="text-7xl font-black text-success tracking-tighter relative z-10">
                   {registeredPatient.queueDisplay}
                 </p>
               </div>
 
-              <div className="text-sm space-y-1">
-                <p>
-                  <strong>Nama:</strong> {registeredPatient.name}
-                </p>
-                <p>
-                  <strong>Poli:</strong> {registeredPatient.poli}
-                </p>
-                <p>
-                  <strong>Dokter:</strong> {registeredPatient.doctorName}
-                </p>
-                <p>
-                  <strong>Tanggal:</strong> {registeredPatient.registrationDate}
-                </p>
+              <div className="text-sm space-y-3 bg-secondary/30 p-5 rounded-2xl border border-border/50">
+                <div className="flex justify-between items-center border-b border-border/60 pb-3">
+                  <span className="text-muted-foreground font-medium">Nama</span>
+                  <strong className="font-semibold text-right text-base">{registeredPatient.name}</strong>
+                </div>
+                <div className="flex justify-between items-center border-b border-border/60 pb-3">
+                  <span className="text-muted-foreground font-medium">Poli</span>
+                  <strong className="font-semibold text-right">{registeredPatient.poli}</strong>
+                </div>
+                <div className="flex justify-between items-center border-b border-border/60 pb-3">
+                  <span className="text-muted-foreground font-medium">Dokter</span>
+                  <strong className="font-semibold text-right">{registeredPatient.doctorName}</strong>
+                </div>
+                <div className="flex justify-between items-center pt-1">
+                  <span className="text-muted-foreground font-medium">Tanggal</span>
+                  <strong className="font-semibold text-right">{registeredPatient.registrationDate}</strong>
+                </div>
               </div>
-              <Button
-                onClick={handlePrint}
-                className="w-full bg-gradient-to-r from-sky-600 to-cyan-500"
-              >
-                Cetak Nomor Antrian
-              </Button>
-              <Button
-                onClick={() => setShowSuccessDialog(false)}
-                className="w-full bg-gradient-to-r from-sky-600 to-cyan-500"
-              >
-                Tutup
-              </Button>
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowSuccessDialog(false)}
+                  className="w-full h-12 rounded-xl font-semibold border-border/60"
+                >
+                  Tutup
+                </Button>
+                <Button
+                  onClick={handlePrint}
+                  className="w-full h-12 rounded-xl font-bold bg-success hover:bg-success/90 text-white shadow-lg shadow-success/20"
+                >
+                  Cetak Antrian
+                </Button>
+              </div>
             </div>
           )}
         </DialogContent>

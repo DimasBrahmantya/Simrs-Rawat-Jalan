@@ -43,70 +43,79 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted px-4">
-      <Card className="w-full max-w-sm rounded-2xl overflow-hidden shadow-md p-0">
-        {/* HEADER */}
-        <CardHeader className="bg-gradient-to-r from-sky-600 to-cyan-500 text-white px-5 py-2">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <div className="p-3 bg-white/20 rounded-xl">
-              <LogIn className="w-5 h-5" />
+    <div className="flex min-h-screen items-center justify-center bg-background relative overflow-hidden px-4">
+      {/* Animated Abstract Background */}
+      <div className="absolute inset-0 z-0">
+        <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-primary/20 blur-[120px] animate-pulse-soft" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-accent/20 blur-[120px] animate-pulse-soft" style={{ animationDelay: "1s" }} />
+      </div>
+
+      <div className="w-full max-w-md z-10 animate-slide-up">
+        <div className="text-center mb-8">
+          <div className="inline-flex p-3 bg-primary/10 rounded-2xl mb-4 text-primary ring-1 ring-primary/20 shadow-lg shadow-primary/20">
+            <LogIn className="w-8 h-8" />
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight font-heading text-foreground">Welcome Back</h1>
+          <p className="text-muted-foreground mt-2 font-medium">Log in to SIMRS Rawat Jalan Admisi</p>
+        </div>
+
+        <Card className="glass-panel border-0 p-1 rounded-3xl overflow-hidden shadow-2xl">
+          <div className="bg-card/40 backdrop-blur-md rounded-[22px] p-8 space-y-6 border border-white/20">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="flex items-center gap-2 text-sm font-semibold text-foreground/80 ml-1">
+                  <Mail className="w-4 h-4 text-primary" /> Email Address
+                </Label>
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="admin@simrs.com"
+                  className="h-12 rounded-xl bg-background/50 border-white/40 focus:bg-background transition-all"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="flex items-center gap-2 text-sm font-semibold text-foreground/80 ml-1">
+                  <Lock className="w-4 h-4 text-primary" /> Password
+                </Label>
+                <Input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="h-12 rounded-xl bg-background/50 border-white/40 focus:bg-background transition-all"
+                />
+              </div>
             </div>
-            Login Admisi
-          </CardTitle>
-        </CardHeader>
 
-        {/* CONTENT */}
-        <CardContent className="space-y-5 pt-6">
-          <div className="space-y-2">
-            <Label className="flex items-center gap-2">
-              <Mail className="w-4 h-4 text-primary" /> Email
-            </Label>
-            <Input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="h-11 rounded-lg"
-            />
-          </div>
+            {error && (
+              <div className="p-3 bg-destructive/10 text-destructive text-sm font-semibold rounded-xl border border-destructive/20 text-center animate-fade-in">
+                {error}
+              </div>
+            )}
 
-          <div className="space-y-2">
-            <Label className="flex items-center gap-2">
-              <Lock className="w-4 h-4 text-primary" /> Password
-            </Label>
-            <Input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="h-11 rounded-lg"
-            />
-          </div>
-
-          {error && (
-            <p className="text-sm text-destructive font-medium">{error}</p>
-          )}
-
-          <Button
-            onClick={handleLogin}
-            disabled={loading}
-            className="w-full h-11 rounded-lg font-semibold text-white
-              bg-gradient-to-r from-sky-600 to-cyan-500
-              hover:opacity-90 transition"
-          >
-            {loading ? "Masuk..." : "Login"}
-          </Button>
-
-          {/* LINK REGISTER */}
-          <p className="text-center text-sm text-muted-foreground">
-            Belum punya akun?{" "}
-            <Link
-              href="/register"
-              className="text-sky-600 font-medium hover:underline"
+            <Button
+              onClick={handleLogin}
+              disabled={loading}
+              className="w-full h-12 rounded-xl font-bold text-white text-base
+                bg-primary hover:bg-primary/90 hover-lift border-0 shadow-lg shadow-primary/30"
             >
-              Daftar
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
+              {loading ? "Authenticating..." : "Sign In"}
+            </Button>
+
+            <p className="text-center text-sm font-medium text-muted-foreground mt-6">
+              Don't have an account?{" "}
+              <Link
+                href="/register"
+                className="text-primary hover:text-primary/80 transition-colors font-semibold underline-offset-4 hover:underline"
+              >
+                Create one
+              </Link>
+            </p>
+          </div>
+        </Card>
+      </div>
     </div>
   );
 }

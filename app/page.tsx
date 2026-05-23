@@ -4,7 +4,9 @@ import { RegistrationForm } from "@/app/components/RegistrationForm";
 export default function Page() {
   return (
     <Layout>
-      <RegistrationForm />
+      <div className="py-8">
+        <RegistrationForm />
+      </div>
     </Layout>
   );
 }
